@@ -194,6 +194,15 @@
   .lu-hint{display:none;}
 }
 </style>
+
+<style id="uq-stezhok-css">
+.uq-seam{position:fixed;right:12px;top:0;bottom:0;width:16px;z-index:6;pointer-events:none;display:none}
+@media (min-width:1000px){.uq-seam{display:block}}
+.uq-seam__thread{position:absolute;right:5px;top:0;width:2px;height:100%;
+  background:repeating-linear-gradient(180deg, var(--acc) 0 7px, transparent 7px 14px);
+  clip-path:inset(0 0 100% 0)}
+.uq-seam__needle{position:absolute;right:1px;top:0;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px rgba(192,138,78,.8);transform:translateY(-50%)}
+</style>
 </head>
 <body>
 
@@ -515,6 +524,28 @@
   window.addEventListener('scroll', function(){ window.requestAnimationFrame(onProg); }, { passive: true });
   window.addEventListener('resize', onProg);
   onProg();
+})();
+</script>
+
+<script id="uq-stezhok-js">
+(function(){
+  var d = document.documentElement;
+  var el = document.createElement('div');
+  el.className = 'uq-seam';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<div class="uq-seam__thread"></div><div class="uq-seam__needle"></div>';
+  document.body.appendChild(el);
+  var th = el.querySelector('.uq-seam__thread');
+  var nd = el.querySelector('.uq-seam__needle');
+  function upd(){
+    var max = d.scrollHeight - d.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, (window.pageYOffset || d.scrollTop) / max)) : 0;
+    th.style.clipPath = 'inset(0 0 ' + ((1 - p) * 100).toFixed(2) + '% 0)';
+    nd.style.top = (p * 100).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', upd, { passive: true });
+  window.addEventListener('resize', upd);
+  upd();
 })();
 </script>
 </body>
